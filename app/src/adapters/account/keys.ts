@@ -20,9 +20,9 @@ async function deriveKey(ikm: Uint8Array, label: string): Promise<Hex> {
   throw new Error('key derivation failed');
 }
 
-export const deriveRecoveryOwnerKey = (recoverySecret: Uint8Array) => deriveKey(recoverySecret, 'vaultmark/v1/recovery-owner');
+export const deriveRecoveryOwnerKey = (recoverySecret: Uint8Array) => deriveKey(recoverySecret, 'firstheld/v1/recovery-owner');
 
-export const deriveVaultSignerKey = (vmk: Uint8Array) => deriveKey(vmk, 'vaultmark/v1/dev-signer');
+export const deriveVaultSignerKey = (vmk: Uint8Array) => deriveKey(vmk, 'firstheld/v1/dev-signer');
 
 export async function recoveryOwnerAddress(recoverySecret: Uint8Array): Promise<Hex> {
   return privateKeyToAccount(await deriveRecoveryOwnerKey(recoverySecret)).address as Hex;
@@ -33,4 +33,4 @@ export async function vaultSignerAddress(vmk: Uint8Array): Promise<Hex> {
 }
 
 /** Signs Arweave/Turbo data items for this vault (credits are recoverable with the vault). */
-export const deriveStorageSignerKey = (vmk: Uint8Array) => deriveKey(vmk, 'vaultmark/v1/storage-signer');
+export const deriveStorageSignerKey = (vmk: Uint8Array) => deriveKey(vmk, 'firstheld/v1/storage-signer');

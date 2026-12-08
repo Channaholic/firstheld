@@ -170,7 +170,7 @@ export function SettingsView() {
 
       <Group
         header="Your data"
-        footer="One archive with your encrypted files, every proof, and two small tools that decrypt and check everything without Vaultmark. Its proof files list file names in readable form: store it like the documents themselves."
+        footer="One archive with your encrypted files, every proof, and two small tools that decrypt and check everything without Firstheld. Its proof files list file names in readable form: store it like the documents themselves."
       >
         <Row
           icon="archive"
@@ -183,7 +183,7 @@ export function SettingsView() {
               .run(async () => {
                 const r = await buildExport(session, setExportMsg);
                 setWarnings(r.warnings);
-                saveBlob(r.blob, `vaultmark-export-${new Date().toISOString().slice(0, 10)}.zip`);
+                saveBlob(r.blob, `firstheld-export-${new Date().toISOString().slice(0, 10)}.zip`);
               })
               .finally(() => setExportMsg(null))
           }

@@ -1,15 +1,15 @@
 # Security policy
 
-Vaultmark handles encryption keys and evidence documents, so security reports are welcome and
+Firstheld handles encryption keys and evidence documents, so security reports are welcome and
 taken seriously.
 
 > **Status:** pre-release and **not yet independently audited**. See
-> [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for what Vaultmark does and does not protect against.
+> [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for what Firstheld does and does not protect against.
 
 ## Reporting a vulnerability
 
 **Please do not open a public issue.** Report privately through GitHub:
-[Report a vulnerability](https://github.com/Channaholic/vaultmark/security/advisories/new)
+[Report a vulnerability](https://github.com/Channaholic/firstheld/security/advisories/new)
 (Security tab → "Report a vulnerability").
 
 Helpful details:

@@ -4,7 +4,7 @@ import { type InstallMode, promptInstall, useInstallMode } from '../../pwa';
 import { AppMark } from './icons';
 import { Button, Group, Row, Sheet } from './ui';
 
-const HINT_KEY = 'vaultmark:install-hint-dismissed';
+const HINT_KEY = 'firstheld:install-hint-dismissed';
 
 function useInstall() {
   const mode = useInstallMode();
@@ -44,7 +44,7 @@ export function InstallHint() {
         <div className="install-hint">
           <AppMark size="md" />
           <div className="row-main">
-            <strong>Add Vaultmark to your Home Screen</strong>
+            <strong>Add Firstheld to your Home Screen</strong>
             <span className="row-sub">It opens like an app and works offline.</span>
           </div>
         </div>
@@ -68,7 +68,7 @@ function InstallSheet({ mode, onClose }: { mode: InstallMode; onClose: () => voi
       ? [
           { icon: 'share' as const, title: 'Tap the Share button', sub: 'In Safari it is at the bottom of the screen (on iPad, at the top).' },
           { icon: 'plus' as const, title: 'Choose “Add to Home Screen”', sub: 'Scroll down the list if you do not see it.' },
-          { icon: 'check' as const, title: 'Tap “Add”', sub: 'Vaultmark now opens from your Home Screen.' },
+          { icon: 'check' as const, title: 'Tap “Add”', sub: 'Firstheld now opens from your Home Screen.' },
         ]
       : [
           { icon: 'plus' as const, title: 'Open your browser’s menu', sub: 'Usually ⋮ or ··· next to the address bar.' },
@@ -82,7 +82,7 @@ function InstallSheet({ mode, onClose }: { mode: InstallMode; onClose: () => voi
       <Group
         footer={
           mode === 'ios'
-            ? 'On iPhone and iPad, the Home Screen app keeps its own storage. If you already use Vaultmark in Safari, open the app and unlock it with your passkey or Recovery Key.'
+            ? 'On iPhone and iPad, the Home Screen app keeps its own storage. If you already use Firstheld in Safari, open the app and unlock it with your passkey or Recovery Key.'
             : undefined
         }
       >

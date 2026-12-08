@@ -27,7 +27,7 @@ export class MockIdentity implements IdentityAdapter {
     await wait(800, signal);
     onProgress({ stage: 'generating-proof' });
     await wait(1200, signal);
-    const nullifier = keccak256(toBytes(`vaultmark-mock-document:${account.toLowerCase()}`)) as Hex;
+    const nullifier = keccak256(toBytes(`firstheld-mock-document:${account.toLowerCase()}`)) as Hex;
     const chainProof = encodeAbiParameters([{ type: 'address' }, { type: 'bytes32' }], [account, nullifier]) as Hex;
     onProgress({ stage: 'done' });
     return { disclosed: { documentType: 'simulated passport' }, chainProof, nullifier };

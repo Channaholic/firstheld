@@ -30,7 +30,7 @@ const STEP_TEXT: Record<CreateStep, string> = {
 const FEATURES: { icon: IconName; title: string; text: string }[] = [
   { icon: 'shield', title: 'Private by design', text: 'Only fingerprints and encrypted data leave your device. Nobody else can read your files.' },
   { icon: 'passkey', title: 'No passwords, no fees', text: 'Sign in with a passkey: your fingerprint, face or device PIN.' },
-  { icon: 'archive', title: 'Yours to take away', text: 'Export everything at any time, with tools that work without Vaultmark.' },
+  { icon: 'archive', title: 'Yours to take away', text: 'Export everything at any time, with tools that work without Firstheld.' },
 ];
 
 export function Welcome({
@@ -60,7 +60,7 @@ export function Welcome({
         <AppMark size="lg" />
         <h1>Prove what you had, and when.</h1>
         <p className="lead">
-          Vaultmark records a tamper-proof fingerprint of your documents and can keep an encrypted backup. Everything happens on this device.
+          Firstheld records a tamper-proof fingerprint of your documents and can keep an encrypted backup. Everything happens on this device.
         </p>
       </div>
 
@@ -133,7 +133,7 @@ export function RecoveryKit({
   const groups = recoveryKey.split('-');
   const lastGroup = groups.at(-1) ?? '';
   const ok = stored && typed.trim().toUpperCase() === lastGroup;
-  const kitText = `VAULTMARK RECOVERY KIT
+  const kitText = `FIRSTHELD RECOVERY KIT
 ======================
 
 Recovery Key:  ${recoveryKey}
@@ -142,10 +142,10 @@ Network:       ${NETWORK_LABEL[config.network]}
 Created:       ${new Date().toISOString()}
 
 Keep this sheet offline (printed, in a safe place). Anyone holding the Recovery Key and the
-Vault ID can open your vault. Vaultmark cannot reset or recover it for you.
+Vault ID can open your vault. Firstheld cannot reset or recover it for you.
 
-To restore: open Vaultmark > "Restore a vault" > enter the Recovery Key and the Vault ID.
-Without Vaultmark: an export archive contains tools/vaultmark-decrypt.mjs, which decrypts
+To restore: open Firstheld > "Restore a vault" > enter the Recovery Key and the Vault ID.
+Without Firstheld: an export archive contains tools/firstheld-decrypt.mjs, which decrypts
 everything with this Recovery Key alone (Node.js 20+).
 `;
 
@@ -157,7 +157,7 @@ everything with this Recovery Key alone (Node.js 20+).
         </span>
         <h1>Your Recovery Kit</h1>
         <p className="lead">
-          This is the only way back into your vault if you lose your passkey or this device. Nobody else has a copy, and Vaultmark cannot reset it.
+          This is the only way back into your vault if you lose your passkey or this device. Nobody else has a copy, and Firstheld cannot reset it.
         </p>
       </div>
       {warnings.map((w) => (
@@ -186,7 +186,7 @@ everything with this Recovery Key alone (Node.js 20+).
         </Pad>
       </Group>
       <div className="btn-group no-print" style={{ marginBottom: 30 }}>
-        <Button kind="secondary" icon="download" onClick={() => saveBlob(new Blob([kitText], { type: 'text/plain' }), 'vaultmark-recovery-kit.txt')}>
+        <Button kind="secondary" icon="download" onClick={() => saveBlob(new Blob([kitText], { type: 'text/plain' }), 'firstheld-recovery-kit.txt')}>
           Download
         </Button>
         <Button kind="secondary" icon="print" onClick={() => window.print()}>
@@ -245,7 +245,7 @@ export function Unlock({
       <span className="lock-icon">
         <Icon name="lock" size={40} stroke={1.7} />
       </span>
-      <h1>Vaultmark is locked</h1>
+      <h1>Firstheld is locked</h1>
       <p className="muted">Unlock to see your files and proofs.</p>
       <div className="btn-stack">
         {hasPasskey ? (

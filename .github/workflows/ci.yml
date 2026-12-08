@@ -54,9 +54,11 @@ jobs:
       - name: Install Foundry and forge-std
         working-directory: contracts
         run: npm ci && npm run setup
+      # Run tools through npm scripts only: `npx <name>` silently downloads a registry package
+      # of that name when the local binary is not found.
       - name: Solidity format
         working-directory: contracts
-        run: npx forge fmt --check
+        run: npm run fmt:check
       - name: Contract tests
         working-directory: contracts
         run: npm test

@@ -1,8 +1,8 @@
 /**
  * Keyring: the Vault Master Key (VMK) wrapped independently under each unlock method.
  *
- *   KEK_m   = HKDF(secret_m, salt_m, "vaultmark/v1/kek/<method>")
- *   wrapped = AES-256-GCM(KEK_m, VMK, aad = "vaultmark/v1/keyring/<method>/<id>")
+ *   KEK_m   = HKDF(secret_m, salt_m, "firstheld/v1/kek/<method>")
+ *   wrapped = AES-256-GCM(KEK_m, VMK, aad = "firstheld/v1/keyring/<method>/<id>")
  *
  * Unlock methods
  *   - passkey-prf : secret = WebAuthn PRF output of a passkey (synced by the platform)
@@ -46,10 +46,10 @@ export function generateVmk(): Bytes {
 
 /** Fixed PRF evaluation input, so any device can request the same PRF output for a passkey. */
 export function prfInput(): Promise<Bytes> {
-  return sha256(utf8('vaultmark/v1/prf-input'));
+  return sha256(utf8('firstheld/v1/prf-input'));
 }
 
-const aad = (type: UnlockMethod, id: string) => utf8(`vaultmark/v1/keyring/${type}/${id}`);
+const aad = (type: UnlockMethod, id: string) => utf8(`firstheld/v1/keyring/${type}/${id}`);
 
 export function kekFromSecret(type: UnlockMethod, secret: Uint8Array, salt: Uint8Array): Promise<CryptoKey> {
   return hkdfAesKey(secret, LABEL.kek(type), salt);

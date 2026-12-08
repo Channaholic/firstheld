@@ -8,7 +8,7 @@ import { contentSecurityPolicy } from './src/policy.ts';
 /** Writes the Content-Security-Policy for this build's configuration into index.html. */
 function csp(env: Record<string, string>): Plugin {
   return {
-    name: 'vaultmark-csp',
+    name: 'firstheld-csp',
     apply: 'build',
     transformIndexHtml: () => [
       { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: contentSecurityPolicy(env) }, injectTo: 'head-prepend' },
@@ -28,7 +28,7 @@ function serviceWorker(): Plugin {
     'icons/apple-touch-icon.png',
   ];
   return {
-    name: 'vaultmark-sw',
+    name: 'firstheld-sw',
     apply: 'build',
     generateBundle(_options, bundle) {
       const shell = new Set<string>();

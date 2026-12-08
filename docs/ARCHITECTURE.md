@@ -8,7 +8,7 @@
  │ UI (React, hash routes)                                  │
  │   │                                                      │
  │ VaultSession ── core/ (pure, tested)                      │
- │   │   hash · commitment · VMF1 encrypt · metadata · PDF   │
+ │   │   hash · commitment · FHF1 encrypt · metadata · PDF   │
  │   │                                                      │
  │   ├─ Ledger adapter ─────── commitments, encrypted ──────┼──▶ ProofRegistry / AccessGrants /
  │   │                         metadata, grants, keyring    │    KeyringRegistry / IdentityRegistry
@@ -22,19 +22,19 @@
 material. The only exceptions are the user's deliberate actions: a share link carries one file's
 key, and an export archive contains readable proof files (both say so in the UI).
 
-There is no Vaultmark backend. The app is static files. Optional infrastructure that operators
+There is no Firstheld backend. The app is static files. Optional infrastructure that operators
 run (a paymaster proxy, a Pinata presign function) never sees keys or plaintext.
 
 ## 2. Modules
 
 | Layer | Path | Responsibility |
 |---|---|---|
-| Core | `app/src/core/` | Pure functions with no I/O: byte helpers, AES-GCM, HKDF, the VMF1 container, keyring, Recovery Key, commitments and Merkle trees, metadata, proof bundles, PDF signature inspection, share-link encoding |
+| Core | `app/src/core/` | Pure functions with no I/O: byte helpers, AES-GCM, HKDF, the FHF1 container, keyring, Recovery Key, commitments and Merkle trees, metadata, proof bundles, PDF signature inspection, share-link encoding |
 | Adapters | `app/src/adapters/` | Interfaces in `types.ts` (`Ledger`, `AccountAdapter`, `StorageAdapter`, `IdentityAdapter`, `KeyReleaseAdapter`) plus one implementation per provider |
 | Vault | `app/src/vault/` | `session.ts` (an unlocked vault: add, list, decrypt, share, rotate, folder proofs, identity), `onboarding.ts` (create, unlock, restore, passkeys), `wiring.ts` (configuration → adapters; the only place that knows providers), `export.ts` |
 | UI | `app/src/ui/` | React views in an iOS-style design system (`styles.css`, `components/ui.tsx`). Public routes `#/verify` and `#/s/<link>` work without a vault |
 | Web app | `app/src/pwa.ts`, `app/build/sw.template.js`, `app/public/manifest.webmanifest` | Installable app: offline app shell, update prompt, install instructions, persistent-storage request. `app/src/policy.ts` derives each build's storage options and Content-Security-Policy |
-| Tools | `app/tools/` | Dependency-free Node scripts shipped inside every export. `vaultmark-decrypt.mjs` doubles as the format specification |
+| Tools | `app/tools/` | Dependency-free Node scripts shipped inside every export. `firstheld-decrypt.mjs` doubles as the format specification |
 | Contracts | `contracts/src/` | Four minimal registries + identity adapters (Solidity 0.8.28, no upgradeability, no admin) |
 
 Adding a provider means implementing one interface and adding one case in `wiring.ts`.
@@ -44,7 +44,7 @@ Adding a provider means implementing one interface and adding one case in `wirin
 ### Commitment (what goes on the ledger)
 
 ```
-commitment = SHA-256( "VAULTMARK-v1" || owner (20 bytes) || salt (32) || SHA-256(file) (32) )
+commitment = SHA-256( "FIRSTHELD-v1" || owner (20 bytes) || salt (32) || SHA-256(file) (32) )
 salt       = HMAC-SHA-256( saltKey, "commitment-salt" || fileHash )      (deterministic per vault)
            = 0x00…00 for a "public proof"
 ```
@@ -56,7 +56,7 @@ salt       = HMAC-SHA-256( saltKey, "commitment-salt" || fileHash )      (determ
   file can find the proof.
 - The salt is deterministic, so adding the same file twice is detected.
 - Test vector (shared by the Solidity and TypeScript tests): owner `0x11…11`, salt `0x22…22`,
-  fileHash `sha256("hello")` → `0xf057cb558b0d60a4003a980e9d661ff4801951ec0e49f413be5bcfd0a8e718a0`.
+  fileHash `sha256("hello")` → `0xdac4fbb275e4ca04d135200314ee8a7642030ab6f3ff59b199020cb79a8b2758`.
 
 **Folder proofs (mode 2)** anchor a Merkle root over per-file commitments: sorted-pair SHA-256,
 and an odd node is promoted unchanged. The file list (paths, sizes, hashes, salts, Merkle paths)
@@ -84,13 +84,13 @@ folders the manifest pointer.
 - Encrypted with AES-256-GCM under `metadataKey`, AAD = the commitment.
 - Padded with spaces to a multiple of 256 bytes, and capped at 4 096 bytes on-chain.
 
-### VMF1 container (file ciphertext)
+### FHF1 container (file ciphertext)
 
 ```
-header (16 B) = "VMF1" | version 1 | chunkLog2 | noncePrefix (7 B) | 3 reserved   (= AAD of every chunk)
+header (16 B) = "FHF1" | version 1 | chunkLog2 | noncePrefix (7 B) | 3 reserved   (= AAD of every chunk)
 chunk i       = AES-256-GCM(contentKey, iv = noncePrefix || u32be(i) || lastFlag, plaintext chunk)
 plaintext     = u64be(length) || file || Padmé padding
-contentKey    = HKDF(DEK, "vaultmark/v1/content")        DEK = 32 random bytes per file (and per rotation)
+contentKey    = HKDF(DEK, "firstheld/v1/content")        DEK = 32 random bytes per file (and per rotation)
 ```
 
 - The counter in the IV rejects reordering, and the last-chunk flag rejects truncation.
@@ -101,8 +101,8 @@ contentKey    = HKDF(DEK, "vaultmark/v1/content")        DEK = 32 random bytes p
 
 ```
 { v: 1, entries: [ { type: "recovery-key" | "passkey-prf", id, salt, wrapped, createdAt } ] }
-wrapped = AES-256-GCM(KEK, VMK, aad = "vaultmark/v1/keyring/<type>/<id>")
-KEK     = HKDF(secret, salt, "vaultmark/v1/kek/<type>")
+wrapped = AES-256-GCM(KEK, VMK, aad = "firstheld/v1/keyring/<type>/<id>")
+KEK     = HKDF(secret, salt, "firstheld/v1/kek/<type>")
 ```
 
 - Device-key entries and user-chosen labels are **never published**. They exist only in the local
@@ -129,9 +129,9 @@ step-by-step verification commands (`sha256sum`, `cast call verify(...)`).
 
 ### Export archive
 
-`vault/keyring.json`, `vault/anchors.json` (records + encrypted metadata), `vault/blobs/*.vmf`,
-`proofs/**.proof.json`, `tools/vaultmark-{decrypt,verify}.mjs`, `README.md`.
-`node tools/vaultmark-decrypt.mjs <dir>` needs only the Recovery Key (tested).
+`vault/keyring.json`, `vault/anchors.json` (records + encrypted metadata), `vault/blobs/*.fhf`,
+`proofs/**.proof.json`, `tools/firstheld-{decrypt,verify}.mjs`, `README.md`.
+`node tools/firstheld-decrypt.mjs <dir>` needs only the Recovery Key (tested).
 
 ### Arweave upload (ANS-104 data item)
 
@@ -140,7 +140,7 @@ builds the envelope and `adapters/storage/arweave.ts` talks to Turbo's HTTP API 
 
 - **Envelope:** an ANS-104 data item with signature type 3 (Ethereum). Layout, little-endian:
   `u16 type=3 | signature 65 | owner 65 (uncompressed public key) | target flag 0 | anchor flag 0
-  | u64 tag count | u64 tag bytes | tags (Avro) | VMF1 ciphertext`.
+  | u64 tag count | u64 tag bytes | tags (Avro) | FHF1 ciphertext`.
 - **The only tag** is `Content-Type: application/octet-stream`.
 - **Signature:** EIP-191 `personal_sign` (viem) over the SHA-384 deep hash of
   `["dataitem","1","3", owner, target, anchor, tags, data]`. The data is hashed in 4 MiB slices,
@@ -168,7 +168,7 @@ Recovery Key (160-bit, Crockford base32 + 20-bit checksum, printed)
  ├─ KEK ─ wraps ─▶ VMK (Vault Master Key, 32 random bytes)
  └─ HKDF "recovery-owner" ─▶ secp256k1 key = owner #0 of the smart account
 
-Passkey ── PRF(sha256("vaultmark/v1/prf-input")) ─▶ KEK ─ wraps ─▶ VMK
+Passkey ── PRF(sha256("firstheld/v1/prf-input")) ─▶ KEK ─ wraps ─▶ VMK
        └── P-256 key = owner #1.. of the smart account (signs operations)
 
 Device key (non-extractable AES key in IndexedDB, this browser only) ─ wraps ─▶ VMK
@@ -178,7 +178,7 @@ VMK ─ HKDF ─┬─ "metadata"        AES key: per-anchor metadata
             ├─ "storage-signer"  secp256k1 key that signs Arweave uploads (pays with Turbo credit)
             ├─ "dev-signer"      local anvil account (local mode only)
             └─ "local-cache"     reserved
-per file: DEK (random) ─ HKDF "content" ─▶ VMF1 content key      (DEK lives in encrypted metadata)
+per file: DEK (random) ─ HKDF "content" ─▶ FHF1 content key      (DEK lives in encrypted metadata)
 ```
 
 The **identity document is never a key source**. An expired or lost passport cannot lock anyone
@@ -229,7 +229,7 @@ from minimum to best:
 
 1. **Provider policy:** set a low daily and global cap. Where the provider supports contract
    allowlists (CDP does; Pimlico's docs describe spend caps only, see VERIFICATION.md), restrict
-   sponsorship to the Vaultmark contracts plus the account's own `addOwnerPublicKey` /
+   sponsorship to the Firstheld contracts plus the account's own `addOwnerPublicKey` /
    `removeOwnerAtIndex`.
 2. **A stateless proxy (≈ 30 lines, any serverless runtime)** in front of
    `pm_getPaymasterStubData` / `pm_getPaymasterData`:

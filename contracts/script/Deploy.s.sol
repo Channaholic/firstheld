@@ -35,7 +35,7 @@ contract Deploy is Script {
                         vm.envOr("ZKPASSPORT_ROOT", address(0x1D000001000EFD9a6371f4d90bB8920D5431c0D8))
                     ),
                     zkDomain,
-                    vm.envOr("ZKPASSPORT_SCOPE", string("vaultmark-idlink-v1")),
+                    vm.envOr("ZKPASSPORT_SCOPE", string("firstheld-idlink-v1")),
                     7 days,
                     vm.envOr("ZKPASSPORT_ALLOW_NON_SALTED", false)
                 )

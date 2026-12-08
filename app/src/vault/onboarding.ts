@@ -57,7 +57,7 @@ export interface Profile {
   deviceKeyId?: string;
 }
 
-const kv = createKv('vaultmark-profile');
+const kv = createKv('firstheld-profile');
 
 export const loadProfile = (c: AppConfig) => kv.get<Profile>(`profile:${c.network}`);
 const saveProfile = (p: Profile) => kv.set(`profile:${p.network}`, p);
@@ -116,7 +116,7 @@ export async function createVault(
     onStep('passkey');
     const { credential: cred, prf } = await createPasskey({
       rpId: c.rpId,
-      rpName: 'Vaultmark',
+      rpName: 'Firstheld',
       userName: opts.name || 'My vault',
       handle: { kind: 'first', recoveryOwner: await recoveryOwnerAddress(rk.secret) },
     });
@@ -178,7 +178,7 @@ export async function restoreWithPasskey(c: AppConfig, s: UserSettings) {
   const a = await getAssertion({ rpId: c.rpId });
   if (!a.prf) throw new Error('Your passkey did not return a key (PRF unsupported here). Use your Recovery Key.');
   const handle = decodeUserHandle(a.userHandle);
-  if (!handle) throw new Error('This passkey was not created by Vaultmark');
+  if (!handle) throw new Error('This passkey was not created by Firstheld');
   const client = publicClient(c);
   const reader = ledgerFor(c, null);
   for (const publicKey of await recoverPublicKeyCandidates(a)) {
@@ -269,7 +269,7 @@ export async function addPasskey(
   const vmk = session.ctx.keys.vmk;
   const { credential: cred, prf } = await createPasskey({
     rpId: c.rpId,
-    rpName: 'Vaultmark',
+    rpName: 'Firstheld',
     userName: opts.name || 'My vault',
     handle: { kind: 'added', account: session.address },
   });

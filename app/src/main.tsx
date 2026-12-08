@@ -8,7 +8,7 @@ const root = document.getElementById('root')!;
 
 // Never run inside someone else's frame (clickjacking); static hosting cannot send frame headers.
 if (window.top !== window.self) {
-  root.textContent = 'Vaultmark cannot be opened inside another page.';
+  root.textContent = 'Firstheld cannot be opened inside another page.';
 } else {
   initPwa();
   createRoot(root).render(

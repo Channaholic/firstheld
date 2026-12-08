@@ -34,7 +34,7 @@ export function IdentityView() {
     <div>
       <PageHeader title="Identity" subtitle="Optional. Show that your proofs come from a real, unique person, without revealing who you are." />
 
-      <Group header="How it works" footer="You check your passport chip with your phone. Vaultmark records only a random-looking identifier.">
+      <Group header="How it works" footer="You check your passport chip with your phone. Firstheld records only a random-looking identifier.">
         <Row
           tile={{ name: 'check', color: 'green' }}
           title="Recorded publicly"
@@ -42,7 +42,7 @@ export function IdentityView() {
         />
         <Row
           tile={{ name: 'x', color: 'red' }}
-          title="Never recorded or sent to Vaultmark"
+          title="Never recorded or sent to Firstheld"
           subtitle="Your name, date of birth, nationality, document number or photo."
         />
         <Row tile={{ name: 'info', color: 'gray' }} title="Not proven" subtitle="That you wrote a document, or that its content is true." />

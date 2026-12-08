@@ -17,7 +17,7 @@ export function SharesView() {
       {shares.data && shares.data.length > 0 ? (
         <Group
           header="Created on this device"
-          footer="Expiry and revocation are recorded publicly and enforced by the Vaultmark viewer. They cannot take back a file someone already downloaded. To make an old link useless even with other tools, open the file and re-encrypt it with a new key."
+          footer="Expiry and revocation are recorded publicly and enforced by the Firstheld viewer. They cannot take back a file someone already downloaded. To make an old link useless even with other tools, open the file and re-encrypt it with a new key."
         >
           {shares.data.map((s) => (
             <Row
@@ -45,7 +45,7 @@ export function SharesView() {
                       </Button>
                     )}
                   >
-                    The Vaultmark viewer will refuse this link from now on.
+                    The Firstheld viewer will refuse this link from now on.
                   </Confirm>
                 </span>
               ) : null}

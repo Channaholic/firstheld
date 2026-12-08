@@ -34,7 +34,7 @@ describe('aead', () => {
   });
 });
 
-describe('VMF1 chunked container', () => {
+describe('FHF1 chunked container', () => {
   const sizes = [0, 1, 7, 8, 1023, 1024, 1025, 5000, 64 * 1024 + 3];
   for (const size of sizes) {
     it(`roundtrips ${size} bytes across 1 KiB chunks`, async () => {

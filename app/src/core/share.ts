@@ -1,7 +1,7 @@
 /**
  * Share links. Everything needed to open ONE file travels in the URL fragment (#...), which
  * browsers never send to any server. The on-chain grant (AccessGrants) provides expiry and
- * revocation status that the Vaultmark viewer enforces cooperatively — see AccessGrants.sol.
+ * revocation status that the Firstheld viewer enforces cooperatively — see AccessGrants.sol.
  */
 import { keccak256 } from 'viem';
 import { fromB64u, fromUtf8, type Hex, randomBytes, toB64u, utf8 } from './bytes';

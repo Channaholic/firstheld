@@ -12,15 +12,15 @@
 import { type Bytes, bytes, utf8 } from '../bytes';
 
 export const LABEL = {
-  metadata: 'vaultmark/v1/metadata',
-  salt: 'vaultmark/v1/salt',
-  localCache: 'vaultmark/v1/local-cache',
-  storageSigner: 'vaultmark/v1/storage-signer',
-  content: 'vaultmark/v1/content',
-  kek: (method: string) => `vaultmark/v1/kek/${method}`,
+  metadata: 'firstheld/v1/metadata',
+  salt: 'firstheld/v1/salt',
+  localCache: 'firstheld/v1/local-cache',
+  storageSigner: 'firstheld/v1/storage-signer',
+  content: 'firstheld/v1/content',
+  kek: (method: string) => `firstheld/v1/kek/${method}`,
 } as const;
 
-const HKDF_SALT = utf8('vaultmark-hkdf-salt-v1');
+const HKDF_SALT = utf8('firstheld-hkdf-salt-v1');
 
 async function hkdfBase(ikm: Uint8Array) {
   return crypto.subtle.importKey('raw', bytes(ikm), 'HKDF', false, ['deriveBits', 'deriveKey']);

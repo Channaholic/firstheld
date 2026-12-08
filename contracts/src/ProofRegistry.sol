@@ -8,7 +8,7 @@ import {IIdentityLookup} from "./interfaces/IIdentityVerifier.sol";
 ///
 ///         A client computes, locally:
 ///             fileHash   = SHA-256(file bytes)
-///             commitment = SHA-256("VAULTMARK-v1" || owner || salt || fileHash)
+///             commitment = SHA-256("FIRSTHELD-v1" || owner || salt || fileHash)
 ///         and anchors only `commitment`. The file never leaves the device (hash-only mode) or
 ///         leaves it only encrypted (vault mode).
 ///
@@ -29,7 +29,7 @@ contract ProofRegistry {
     uint8 public constant MODE_VAULT = 1;
     uint8 public constant MODE_BATCH = 2;
 
-    bytes public constant DOMAIN = "VAULTMARK-v1";
+    bytes public constant DOMAIN = "FIRSTHELD-v1";
     /// @notice Hard cap for encrypted metadata emitted in events (bytes).
     uint256 public constant MAX_METADATA = 4096;
 

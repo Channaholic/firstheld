@@ -1,21 +1,21 @@
 /**
- * Chunked AES-256-GCM file container "VMF1" (online authenticated encryption, STREAM-style).
+ * Chunked AES-256-GCM file container "FHF1" (online authenticated encryption, STREAM-style).
  *
  * Header (16 bytes, also used as AAD of every chunk):
- *   "VMF1" | version u8 = 1 | chunkSizeLog2 u8 | noncePrefix (7 bytes) | reserved (3 bytes = 0)
+ *   "FHF1" | version u8 = 1 | chunkSizeLog2 u8 | noncePrefix (7 bytes) | reserved (3 bytes = 0)
  * Chunks:   AES-GCM(contentKey, iv = noncePrefix || counter u32be || lastFlag u8, chunk, aad = header)
  * Plaintext stream: originalLength u64be || file bytes || zero padding (Padmé) — the padding
  * hides the exact file size from anyone who can see the ciphertext (storage, gateways).
  *
  * The counter in the IV rejects reordering; the last-chunk flag rejects truncation and
- * extension. contentKey = HKDF(DEK, "vaultmark/v1/content").
- * Spec is mirrored by the standalone tools/vaultmark-decrypt.mjs (export archive).
+ * extension. contentKey = HKDF(DEK, "firstheld/v1/content").
+ * Spec is mirrored by the standalone tools/firstheld-decrypt.mjs (export archive).
  */
 import { type Bytes, concat, randomBytes, readU64be, u32be, u64be } from '../bytes';
 import { DecryptionError, decryptRaw, encryptRaw, TAG_BYTES } from './aead';
 import { hkdfAesKey, LABEL } from './kdf';
 
-export const MAGIC = new Uint8Array([0x56, 0x4d, 0x46, 0x31]); // "VMF1"
+export const MAGIC = new Uint8Array([0x46, 0x48, 0x46, 0x31]); // "FHF1"
 export const HEADER_BYTES = 16;
 export const DEFAULT_CHUNK_LOG2 = 20; // 1 MiB
 
@@ -83,7 +83,7 @@ export async function encryptBlob(
 export async function decryptBlob(dek: Uint8Array, encrypted: Blob, mime = 'application/octet-stream'): Promise<Blob> {
   const header = new Uint8Array(await encrypted.slice(0, HEADER_BYTES).arrayBuffer());
   if (header.length < HEADER_BYTES || !MAGIC.every((b, i) => header[i] === b)) {
-    throw new DecryptionError('Not a Vaultmark encrypted file (bad magic)');
+    throw new DecryptionError('Not a Firstheld encrypted file (bad magic)');
   }
   if (header[4] !== 1) throw new DecryptionError(`Unsupported container version ${header[4]}`);
   const chunkLog2 = header[5]!;

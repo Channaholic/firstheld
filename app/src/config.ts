@@ -62,7 +62,7 @@ export function loadConfig(): AppConfig {
     identity: identityOf(env),
     zkpassport: {
       domain: env.VITE_ZKPASSPORT_DOMAIN || (typeof location !== 'undefined' ? location.hostname : ''),
-      scope: env.VITE_ZKPASSPORT_SCOPE || 'vaultmark-idlink-v1',
+      scope: env.VITE_ZKPASSPORT_SCOPE || 'firstheld-idlink-v1',
       nullifier: env.VITE_ZKPASSPORT_NULLIFIER === 'non-salted' ? 'non-salted' : 'salted',
       devMode: env.VITE_ZKPASSPORT_DEV === 'true',
     },
@@ -98,7 +98,7 @@ export interface UserSettings {
   pinataJwt?: string;
 }
 
-const SETTINGS_KEY = 'vaultmark:settings:v1';
+const SETTINGS_KEY = 'firstheld:settings:v1';
 
 export function loadSettings(c: AppConfig): UserSettings {
   try {

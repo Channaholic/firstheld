@@ -15,7 +15,7 @@ export const STATEMENT =
   'by the owner’s software and is not part of the public record.';
 
 export interface ProofBundle {
-  type: 'vaultmark-proof';
+  type: 'firstheld-proof';
   version: 1;
   statement: string;
   network: { chainId: number; name: string; proofRegistry: Hex };
@@ -45,7 +45,7 @@ export function verificationSteps(b: Omit<ProofBundle, 'howToVerify' | 'statemen
       ? `2. cast call ${b.network.proofRegistry} "verifyInBatch(address,bytes32,bytes32,bytes32[])(bool,bytes32,(address,uint64,uint8,uint8,uint64,uint64,bytes32))" ${b.owner} ${b.salt} ${b.file.sha256} "[${b.batch.proof.join(',')}]" --rpc-url <RPC for chain ${b.network.chainId}>`
       : `2. cast call ${b.network.proofRegistry} "verify(address,bytes32,bytes32)(bool,(address,uint64,uint8,uint8,uint64,uint64,bytes32))" ${b.owner} ${b.salt} ${b.file.sha256} --rpc-url <RPC for chain ${b.network.chainId}>`,
     '3. The first value must be true; the tuple holds (owner, unix timestamp, mode, flags, block, metadata block, identity nullifier).',
-    '   Without Foundry: commitment = SHA-256("VAULTMARK-v1" || owner(20 bytes) || salt(32) || fileHash(32)); look it up with getAnchor(commitment).',
+    '   Without Foundry: commitment = SHA-256("FIRSTHELD-v1" || owner(20 bytes) || salt(32) || fileHash(32)); look it up with getAnchor(commitment).',
   ];
   if (b.network.chainId === 0)
     steps.unshift('NOTE: created in demo mode — this proof exists only in the creator’s browser and cannot be verified by others.');
@@ -74,7 +74,7 @@ export interface AnchorReader {
 
 export async function verifyProofBundle(bundle: ProofBundle, opts: { file?: Blob; reader?: AnchorReader }) {
   const checks: Check[] = [];
-  if (bundle?.type !== 'vaultmark-proof' || bundle.version !== 1) throw new Error('Not a Vaultmark proof file');
+  if (bundle?.type !== 'firstheld-proof' || bundle.version !== 1) throw new Error('Not a Firstheld proof file');
 
   if (opts.file) {
     const h = toHex(await sha256Blob(opts.file));

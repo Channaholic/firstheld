@@ -1,6 +1,6 @@
 /**
  * Commitment scheme (must match contracts/src/ProofRegistry.sol):
- *   commitment = SHA-256("VAULTMARK-v1" || owner (20 bytes) || salt (32) || fileHash (32))
+ *   commitment = SHA-256("FIRSTHELD-v1" || owner (20 bytes) || salt (32) || fileHash (32))
  * Batch (folder) proofs anchor a Merkle root over commitments; inner node =
  *   SHA-256(min(a,b) || max(a,b)), odd node promoted unchanged.
  */
@@ -8,7 +8,7 @@ import { sha256 as nobleSha256 } from '@noble/hashes/sha2.js';
 import { type Bytes, concat, fromHex, type Hex, toHex, utf8 } from '../bytes';
 import { hmac, sha256 } from '../crypto/kdf';
 
-export const DOMAIN = utf8('VAULTMARK-v1');
+export const DOMAIN = utf8('FIRSTHELD-v1');
 export const ZERO_SALT = new Uint8Array(32) as Bytes;
 
 export function addressBytes(owner: string): Bytes {

@@ -5,11 +5,11 @@ pragma solidity ^0.8.24;
 /// @notice Public, tamper-evident status registry for share links (expiry + revocation).
 ///
 /// @dev    HONEST SCOPE: this contract does NOT hold or release keys. A share link carries the
-///         decryption key in its URL fragment; the Vaultmark viewer checks `isActive` before it
+///         decryption key in its URL fragment; the Firstheld viewer checks `isActive` before it
 ///         decrypts. This is *cooperative* enforcement: a recipient who already downloaded the
 ///         plaintext, or who runs modified software, keeps access to that version. Stronger,
 ///         non-cooperative revocation requires a threshold key-release network (see
-///         docs/ARCHITECTURE.md, "KeyReleaseAdapter"). Revocation in Vaultmark is therefore
+///         docs/ARCHITECTURE.md, "KeyReleaseAdapter"). Revocation in Firstheld is therefore
 ///         paired with key rotation (re-encrypt + re-anchor) for future versions.
 ///
 ///         `grantId = keccak256(linkToken)` — the link token stays in the URL fragment, so the

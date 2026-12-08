@@ -11,7 +11,7 @@ import {
 } from "./ZKPassportTypes.sol";
 
 /// @title ZKPassportIdentityVerifier
-/// @notice Adapts the ZKPassport root verifier to Vaultmark's IIdentityVerifier.
+/// @notice Adapts the ZKPassport root verifier to Firstheld's IIdentityVerifier.
 ///         `proof` = abi.encode(ProofVerificationParams) as produced client-side from
 ///         `zkPassport.getSolidityVerifierParameters(...)` (mode "compressed-evm").
 ///

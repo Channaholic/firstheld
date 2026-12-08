@@ -45,7 +45,7 @@ contract ProofRegistryTest is Test {
         assertEq(fileHash, 0x2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824);
         assertEq(
             registry.computeCommitment(owner, salt, fileHash),
-            0xf057cb558b0d60a4003a980e9d661ff4801951ec0e49f413be5bcfd0a8e718a0
+            0xdac4fbb275e4ca04d135200314ee8a7642030ab6f3ff59b199020cb79a8b2758
         );
     }
 

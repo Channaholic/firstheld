@@ -1,11 +1,11 @@
 /*
- * Vaultmark service worker (generated at build time from build/sw.template.js).
+ * Firstheld service worker (generated at build time from build/sw.template.js).
  * - Same-origin GET requests only: ledger, storage and identity traffic is never cached or touched.
  * - App shell is precached so the app opens offline; hashed assets are cache-first.
  * - A new version waits until the user taps "Update" (message 'skip-waiting').
  */
 const VERSION = '__VERSION__';
-const CACHE = `vaultmark-${VERSION}`;
+const CACHE = `firstheld-${VERSION}`;
 const PRECACHE = __PRECACHE__;
 const INDEX = new URL('index.html', self.registration.scope).href;
 
@@ -16,7 +16,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      for (const key of await caches.keys()) if (key.startsWith('vaultmark-') && key !== CACHE) await caches.delete(key);
+      for (const key of await caches.keys()) if (key.startsWith('firstheld-') && key !== CACHE) await caches.delete(key);
       await self.clients.claim();
     })(),
   );

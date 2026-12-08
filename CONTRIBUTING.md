@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Vaultmark is small on purpose: lean code, few dependencies, everything
+Thanks for helping. Firstheld is small on purpose: lean code, few dependencies, everything
 sensitive happens on the user's device.
 
 ## Set up
@@ -16,11 +16,13 @@ cd contracts && npm install && npm run setup  # Foundry via npm, forge-std v1.17
 
 ```bash
 cd app && npm run lint && npm test && npm run build
-cd contracts && npx forge fmt --check && npm test
+cd contracts && npm run fmt:check && npm test
 cd app && npm run test:e2e                    # optional: full flow against a local chain
 ```
 
-CI runs the same checks, plus CodeQL and a dependency audit. `npm run format` fixes formatting.
+CI runs the same checks, plus CodeQL and a dependency audit. `npm run format` (app) and `npm run fmt`
+(contracts) fix formatting. Run tools through the npm scripts rather than `npx`, which downloads a
+registry package of the same name when the local tool is missing.
 
 ## Ground rules
 

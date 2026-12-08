@@ -18,7 +18,7 @@ const integrityTone = (i: Integrity) => (i === 'intact' ? 'ok' : i === 'broken' 
 export function TrustDisclaimer() {
   return (
     <Notice tone="info" title="What this check does — and does not — tell you">
-      Vaultmark checks on your device that each signature mathematically matches the document bytes. It does <strong>not</strong> check whether the
+      Firstheld checks on your device that each signature mathematically matches the document bytes. It does <strong>not</strong> check whether the
       signer’s certificate is trustworthy, was valid at signing time, or is a qualified signature under eIDAS. For a legal validation use the{' '}
       <a href="https://ec.europa.eu/digital-building-blocks/DSS/webapp-demo/validation" target="_blank" rel="noreferrer noopener">
         EU signature validation tool

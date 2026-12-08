@@ -2,7 +2,7 @@
  * End-to-end against a REAL local chain: anvil + the Solidity contracts + EvmLedger + DevKeyAccount.
  * Opt-in (needs the Foundry binaries from contracts/node_modules):
  *
- *   VAULTMARK_E2E=1 npx vitest run test/evm.e2e.test.ts
+ *   npm run test:e2e
  *
  * Also runs the documented `cast call` verification command and the standalone verifier over
  * JSON-RPC, so the instructions shipped in every proof file are tested, not just written.
@@ -25,9 +25,9 @@ import { generateRecoveryKey } from '../src/core/crypto/recovery';
 import { verifyProofBundle } from '../src/core/proof/bundle';
 import { VaultSession } from '../src/vault/session';
 // @ts-expect-error plain JS tool without type declarations
-import * as verifyTool from '../tools/vaultmark-verify.mjs';
+import * as verifyTool from '../tools/firstheld-verify.mjs';
 
-const RUN = process.env.VAULTMARK_E2E === '1';
+const RUN = process.env.FIRSTHELD_E2E === '1';
 const PORT = 8611;
 const RPC = `http://127.0.0.1:${PORT}`;
 const contracts = join(__dirname, '..', '..', 'contracts');

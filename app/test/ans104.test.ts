@@ -17,7 +17,7 @@ const ADDRESS = '0x2c7536E3605D9C16a7a3D7b1898e529396a65c23';
 const OCTET = [{ name: 'Content-Type', value: 'application/octet-stream' }];
 
 const VECTOR_TAGGED = {
-  data: 'Vaultmark ANS-104 test vector\n',
+  data: 'Vaultmark ANS-104 test vector\n', // reference bytes from before the rename; any text works
   id: 'nrvz6JuzQIpTrPpTKNkgOptTYtSak-v-kk5dEnJl9lY',
   raw:
     '0x030030cafc7ceac73c02f10fa8f098421a5c898f53bcb4dde35ce2df7e6931d96e4b1d2bd0e02f3233393a0fee318a090b' +

@@ -12,7 +12,7 @@ export class DeviceStorage implements StorageAdapter {
     note: 'Encrypted copy stays in this browser. Clearing site data deletes it — use Export for backups.',
   };
 
-  constructor(private readonly kv: Kv = createKv('vaultmark-device-blobs')) {}
+  constructor(private readonly kv: Kv = createKv('firstheld-device-blobs')) {}
 
   async put(ciphertext: Blob) {
     const id = toB64u(randomBytes(16));

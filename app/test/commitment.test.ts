@@ -10,7 +10,7 @@ describe('commitment', () => {
     const fileHash = await sha256(utf8('hello'));
     expect(toHex(fileHash)).toBe('0x2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824');
     const c = await computeCommitment('0x1111111111111111111111111111111111111111', new Uint8Array(32).fill(0x22), fileHash);
-    expect(toHex(c)).toBe('0xf057cb558b0d60a4003a980e9d661ff4801951ec0e49f413be5bcfd0a8e718a0');
+    expect(toHex(c)).toBe('0xdac4fbb275e4ca04d135200314ee8a7642030ab6f3ff59b199020cb79a8b2758');
   });
 
   it('binds the owner address', async () => {

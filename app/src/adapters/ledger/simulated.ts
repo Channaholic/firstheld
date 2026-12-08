@@ -26,7 +26,7 @@ export class SimulatedLedger implements Ledger {
 
   constructor(
     private readonly sender: Hex | null,
-    private readonly kv: Kv = createKv('vaultmark-sim-ledger'),
+    private readonly kv: Kv = createKv('firstheld-sim-ledger'),
   ) {}
 
   async now() {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Vaultmark independent proof verifier — no dependencies, Node.js >= 20.
+// Firstheld independent proof verifier — no dependencies, Node.js >= 20.
 //
-//   node tools/vaultmark-verify.mjs <file> <proof.json> --rpc <https://...>
+//   node tools/firstheld-verify.mjs <file> <proof.json> --rpc <https://...>
 //
 // Recomputes SHA-256(file), the commitment and (for folder proofs) the Merkle root, then reads
 // ProofRegistry.getAnchor(commitment) over plain JSON-RPC. Nothing else is trusted.
@@ -16,7 +16,7 @@ const sha256 = async (b) => new Uint8Array(await subtle.digest('SHA-256', b));
 const GET_ANCHOR = '0x7feb51d9'; // getAnchor(bytes32)
 
 export async function commitment(owner, salt, fileHash) {
-  return sha256(Buffer.concat([Buffer.from('VAULTMARK-v1'), hex(owner), hex(salt), hex(fileHash)]));
+  return sha256(Buffer.concat([Buffer.from('FIRSTHELD-v1'), hex(owner), hex(salt), hex(fileHash)]));
 }
 
 export async function merkleRoot(leaf, proof) {
@@ -72,7 +72,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const rpc = rpcIdx >= 0 ? args[rpcIdx + 1] : undefined;
   const [file, proof] = args.filter((_, i) => i !== rpcIdx && i !== rpcIdx + 1);
   if (!file || !proof) {
-    console.error('usage: node vaultmark-verify.mjs <file> <proof.json> --rpc <url>');
+    console.error('usage: node firstheld-verify.mjs <file> <proof.json> --rpc <url>');
     process.exit(2);
   }
   const r = await verify(await readFile(file), JSON.parse(await readFile(proof, 'utf8')), rpc);

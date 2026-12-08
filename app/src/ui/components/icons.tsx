@@ -1,4 +1,4 @@
-/** Line icons drawn for Vaultmark (24×24, stroke = currentColor). */
+/** Line icons drawn for Firstheld (24×24, stroke = currentColor). */
 import type { ReactNode } from 'react';
 
 const P: Record<string, ReactNode> = {

@@ -1,14 +1,14 @@
 # Threat model
 
-Scope: the Vaultmark web app (static files), its contracts, and the third-party services it
-talks to. This document is meant to be read by anyone deploying Vaultmark for other people.
+Scope: the Firstheld web app (static files), its contracts, and the third-party services it
+talks to. This document is meant to be read by anyone deploying Firstheld for other people.
 It is not legal advice.
 
 ## 1. Assets
 
 | Asset | Where it lives |
 |---|---|
-| File contents | User's device; optionally as VMF1 ciphertext in storage |
+| File contents | User's device; optionally as FHF1 ciphertext in storage |
 | File metadata (names, tags, notes, sizes, PDF signer names) | Encrypted in ledger events, decrypted on the device |
 | Vault Master Key (VMK) and derived keys | Memory while unlocked; wrapped copies in the public keyring and local profile |
 | Recovery Key | On paper (the user's responsibility) |
@@ -24,7 +24,7 @@ It is not legal advice.
 | **Someone holding a candidate file** | Can compute its SHA-256 | Learns nothing for salted proofs. For **public proofs** (opt-in), learns that the owner recorded that file and when |
 | **Storage provider** (Turbo, Pinata) | Stores ciphertext, sees uploader IP, signer and timing | Sizes (padded), timing, and that the same storage signer uploaded several blobs (§3) |
 | **Ledger endpoint / bundler / paymaster** | Sees IP, the operations, and the commitments you look up | Can link your IP to your vault address and activity. They cannot read anything encrypted |
-| **ZKPassport infrastructure** | Relay, cloud prover, OPRF nodes | Sees network metadata (IP, timing) and the proof, not document data. Its root verifier is admin-upgradable: a malicious upgrade could accept forged proofs (Vaultmark's adapter adds domain/scope/binding checks but must trust the root verifier's validity flag) |
+| **ZKPassport infrastructure** | Relay, cloud prover, OPRF nodes | Sees network metadata (IP, timing) and the proof, not document data. Its root verifier is admin-upgradable: a malicious upgrade could accept forged proofs (Firstheld's adapter adds domain/scope/binding checks but must trust the root verifier's validity flag) |
 | **Malicious front-end operator / compromised build** | Serves the JavaScript | **Full compromise**: it could exfiltrate keys and plaintext at the next unlock. This is the main trust assumption of any web-based E2EE app (§7) |
 | **Device thief (locked vault)** | Has the device | Needs the device's own unlock (OS login) to use the device key. The device key is a non-extractable WebCrypto key, but any code running in the origin on that browser profile can *use* it. Treat the browser profile as a key holder |
 | **Recovery Key thief** | Has the printed kit | **Full compromise**: decrypts everything and controls the account (recovery owner). Keep the kit offline |
@@ -52,7 +52,7 @@ Encryption hides contents and names, but a public ledger is public. An observer 
 
 ## 4. Revocation is cooperative
 
-`AccessGrants` records expiry and revocation publicly, and **the Vaultmark viewer** refuses
+`AccessGrants` records expiry and revocation publicly, and **the Firstheld viewer** refuses
 inactive links. It cannot:
 
 - recall a file someone already downloaded;
@@ -73,7 +73,7 @@ The UI states this. Strong, tool-independent revocation needs a key-release netw
 
 - **Three independent ways in:** a passkey (PRF), the Recovery Key, and a device key (one browser
   only). Losing any two is survivable. **Losing all three means the encrypted data is gone for
-  good.** Vaultmark has no reset, by design. The proofs themselves stay valid and verifiable with
+  good.** Firstheld has no reset, by design. The proofs themselves stay valid and verifiable with
   the original files.
 - **Synced passkeys** (iCloud Keychain, Google Password Manager) restore on new devices. PRF
   support varies by provider (VERIFICATION.md §2); without PRF, the passkey can sign but not
@@ -137,7 +137,7 @@ proxy).
 This section is orientation for operators, not legal advice. Have a data protection officer or
 counsel review your deployment.
 
-**Roles.** Whoever operates a Vaultmark deployment (hosts the front end, pays for sponsorship,
+**Roles.** Whoever operates a Firstheld deployment (hosts the front end, pays for sponsorship,
 chooses providers) is likely a controller for the processing they determine: provider calls, the
 paymaster proxy, and the published app. Users who store third parties' documents (e.g. a
 landlord's lease) may have their own obligations.
@@ -151,13 +151,13 @@ landlord's lease) may have their own obligations.
 
 **Right to erasure (Art. 17) and immutability.**
 - Ledger records and Arweave uploads **cannot be deleted**, by anyone.
-- Vaultmark minimises what is immutable: no plaintext, no names, padded encrypted metadata,
+- Firstheld minimises what is immutable: no plaintext, no names, padded encrypted metadata,
   salted commitments.
 - After a deletion request the operator can: stop processing; remove copies it controls
   (device storage, Pinata unpinning); and point users to **crypto-shredding** (destroying keys so
   that ciphertext becomes unreadable). Whether crypto-shredding satisfies Art. 17 is not settled;
   the EDPB's guidance on blockchain processing stresses avoiding personal data on-chain by
-  design. Vaultmark's design follows that advice, but it cannot make public records disappear.
+  design. Firstheld's design follows that advice, but it cannot make public records disappear.
 - **Inform users before they choose Arweave.** The UI describes it as "can never be deleted,
   even by you".
 
@@ -165,7 +165,7 @@ landlord's lease) may have their own obligations.
 - Medical reports, prescriptions and similar documents are special-category data. Recommended
   defaults for such files: **proof-only mode** (nothing stored), or encrypted backup on **this
   device or IPFS**, *not* Arweave.
-- An operator offering Vaultmark for health records at scale should expect to need explicit
+- An operator offering Firstheld for health records at scale should expect to need explicit
   consent or another Art. 9(2) basis, a **DPIA (Art. 35)**, data processing agreements with the
   providers, and possibly sector rules (e.g. medical confidentiality). Long-term confidentiality
   of permanently stored ciphertext depends on today's cryptography (AES-256-GCM is considered

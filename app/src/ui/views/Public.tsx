@@ -25,11 +25,11 @@ export function VerifyView({ config }: { config: AppConfig }) {
     setReport(null);
     try {
       const b = JSON.parse(await f.text()) as ProofBundle;
-      if (b?.type !== 'vaultmark-proof') throw new Error('This is not a Vaultmark proof file');
+      if (b?.type !== 'firstheld-proof') throw new Error('This is not a Firstheld proof file');
       setBundle(b);
     } catch (e) {
       setBundle(null);
-      setError(e instanceof SyntaxError ? 'This is not a Vaultmark proof file' : (e as Error).message);
+      setError(e instanceof SyntaxError ? 'This is not a Firstheld proof file' : (e as Error).message);
     }
   };
 

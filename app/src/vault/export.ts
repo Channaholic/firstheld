@@ -1,15 +1,15 @@
 /**
- * One-click full export (anti-lock-in). The archive works without Vaultmark:
+ * One-click full export (anti-lock-in). The archive works without Firstheld:
  *   vault/keyring.json      wrapped master key (open with Recovery Key)
  *   vault/anchors.json      every anchor + its encrypted metadata
- *   vault/blobs/*.vmf       ciphertext of vault-mode files and folder manifests
+ *   vault/blobs/*.fhf       ciphertext of vault-mode files and folder manifests
  *   proofs/*.proof.json     plain-text proof bundles (contain file names!)
  *   tools/*.mjs             dependency-free decrypt + verify scripts (Node ≥ 20)
  *   README.md               instructions
  */
 import { strToU8, zip } from 'fflate';
-import decryptTool from '../../tools/vaultmark-decrypt.mjs?raw';
-import verifyTool from '../../tools/vaultmark-verify.mjs?raw';
+import decryptTool from '../../tools/firstheld-decrypt.mjs?raw';
+import verifyTool from '../../tools/firstheld-verify.mjs?raw';
 import { toB64u } from '../core/bytes';
 import { serializeKeyring } from '../core/crypto/keyring';
 import type { VaultSession } from './session';
@@ -35,11 +35,11 @@ export async function buildExport(session: VaultSession, onProgress?: (msg: stri
     try {
       if (vf.meta.storage) {
         const ref = vf.meta.storage.ref;
-        files[`vault/blobs/${vf.commitment}.vmf`] = new Uint8Array(await (await session.ctx.storageForRef(ref).get(ref)).arrayBuffer());
+        files[`vault/blobs/${vf.commitment}.fhf`] = new Uint8Array(await (await session.ctx.storageForRef(ref).get(ref)).arrayBuffer());
       }
       if (vf.meta.batch?.manifestRef) {
         const ref = vf.meta.batch.manifestRef;
-        files[`vault/blobs/${vf.commitment}.manifest.vmf`] = new Uint8Array(await (await session.ctx.storageForRef(ref).get(ref)).arrayBuffer());
+        files[`vault/blobs/${vf.commitment}.manifest.fhf`] = new Uint8Array(await (await session.ctx.storageForRef(ref).get(ref)).arrayBuffer());
       }
       if (vf.meta.kind === 'file') {
         files[`proofs/${vf.commitment.slice(2, 10)}-${safeName(vf.meta.name)}.proof.json`] = strToU8(
@@ -60,7 +60,7 @@ export async function buildExport(session: VaultSession, onProgress?: (msg: stri
   files['vault/manifest.json'] = strToU8(
     JSON.stringify(
       {
-        format: 'vaultmark-export',
+        format: 'firstheld-export',
         version: 1,
         exportedAt: new Date().toISOString(),
         owner: session.address,
@@ -73,8 +73,8 @@ export async function buildExport(session: VaultSession, onProgress?: (msg: stri
       2,
     ),
   );
-  files['tools/vaultmark-decrypt.mjs'] = strToU8(decryptTool);
-  files['tools/vaultmark-verify.mjs'] = strToU8(verifyTool);
+  files['tools/firstheld-decrypt.mjs'] = strToU8(decryptTool);
+  files['tools/firstheld-verify.mjs'] = strToU8(verifyTool);
   files['README.md'] = strToU8(readme(session.address, info.name, info.chainId, info.proofRegistry));
 
   onProgress?.('Compressing');
@@ -83,22 +83,22 @@ export async function buildExport(session: VaultSession, onProgress?: (msg: stri
 }
 
 function readme(owner: string, network: string, chainId: number, registry: string) {
-  return `# Vaultmark export
+  return `# Firstheld export
 
 Owner (Vault ID): ${owner}
 Network: ${network} (chain id ${chainId})
 Proof registry: ${registry}
 
-## Decrypt everything without Vaultmark
+## Decrypt everything without Firstheld
 Requires Node.js 20 or newer and your Recovery Key (from your Recovery Kit).
 
-    node tools/vaultmark-decrypt.mjs . decrypted
+    node tools/firstheld-decrypt.mjs . decrypted
 
 Every decrypted file is checked against the SHA-256 hash recorded in its proof.
 
 ## Verify a proof independently
 
-    node tools/vaultmark-verify.mjs <original file> proofs/<name>.proof.json --rpc <RPC URL for chain ${chainId}>
+    node tools/firstheld-verify.mjs <original file> proofs/<name>.proof.json --rpc <RPC URL for chain ${chainId}>
 
 Each proof file also lists the equivalent \`sha256sum\` and \`cast call\` commands.
 

@@ -22,9 +22,9 @@ import { decodeShare, grantIdOf } from '../src/core/share';
 import { buildExport } from '../src/vault/export';
 import { VaultSession } from '../src/vault/session';
 // @ts-expect-error plain JS tool without type declarations
-import * as decryptTool from '../tools/vaultmark-decrypt.mjs';
+import * as decryptTool from '../tools/firstheld-decrypt.mjs';
 // @ts-expect-error plain JS tool without type declarations
-import * as verifyTool from '../tools/vaultmark-verify.mjs';
+import * as verifyTool from '../tools/firstheld-verify.mjs';
 import { makeSignedPdf } from './helpers/signedPdf';
 
 let session: VaultSession;
@@ -53,7 +53,7 @@ beforeAll(async () => {
     },
     memoryKv(),
   );
-  work = await mkdtemp(join(tmpdir(), 'vaultmark-test-'));
+  work = await mkdtemp(join(tmpdir(), 'firstheld-test-'));
 });
 
 afterAll(async () => {
@@ -160,7 +160,7 @@ describe('vault session (simulated ledger)', () => {
     expect(warnings).toEqual([]);
     const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()));
     expect(Object.keys(entries)).toEqual(
-      expect.arrayContaining(['vault/keyring.json', 'vault/anchors.json', 'tools/vaultmark-decrypt.mjs', 'README.md']),
+      expect.arrayContaining(['vault/keyring.json', 'vault/anchors.json', 'tools/firstheld-decrypt.mjs', 'README.md']),
     );
     const dir = join(work, 'export');
     for (const [name, data] of Object.entries(entries)) {

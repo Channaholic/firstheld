@@ -203,7 +203,7 @@ function Frame({
       {updateReady ? (
         <div className="mode-banner update">
           <Icon name="refresh" size={17} stroke={2} />
-          <span>A new version of Vaultmark is ready.</span>
+          <span>A new version of Firstheld is ready.</span>
           <button type="button" className="btn btn-primary btn-sm" onClick={applyUpdate}>
             Update
           </button>
@@ -256,7 +256,7 @@ function Frame({
         <header className="public-top">
           <a className="brand" href="#/">
             <AppMark size="sm" />
-            Vaultmark
+            Firstheld
           </a>
           <span className="net-chip" title={NETWORK_LABEL[config.network]}>
             {netShort}
@@ -278,7 +278,7 @@ function Frame({
       <nav className="sidebar" aria-label="Main">
         <a className="brand" href="#/files">
           <AppMark size="md" />
-          Vaultmark
+          Firstheld
         </a>
         {NAV.map((n) => (
           <a key={n.id} href={`#/${n.id}`} className={`side-link${active === n.id ? ' on' : ''}`} aria-current={active === n.id ? 'page' : undefined}>
@@ -306,7 +306,7 @@ function Frame({
         <header className="topbar">
           <a className="brand" href="#/files">
             <AppMark size="sm" />
-            Vaultmark
+            Firstheld
           </a>
           <span className={`net-chip${config.network === 'base' ? ' live' : ''}`} title={NETWORK_LABEL[config.network]}>
             {netShort}

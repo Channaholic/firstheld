@@ -75,7 +75,7 @@ export class ZkPassportIdentity implements IdentityAdapter {
     const config = this.cfg.rpcUrl ? { rpcUrl: this.cfg.rpcUrl } : undefined;
 
     const builder = await zk.request({
-      name: 'Vaultmark',
+      name: 'Firstheld',
       logo: this.cfg.logoUrl ?? `https://${this.cfg.domain}/icon.png`,
       purpose: 'Link a verified document to your vault. No name, number or photo is shared.',
       scope: this.cfg.scope,

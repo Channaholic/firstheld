@@ -1,5 +1,5 @@
 {
-  "name": "@vaultmark/app",
+  "name": "@firstheld/app",
   "private": true,
   "version": "0.1.0",
   "license": "Apache-2.0",
@@ -13,7 +13,7 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "VAULTMARK_E2E=1 vitest run test/evm.e2e.test.ts"
+    "test:e2e": "FIRSTHELD_E2E=1 vitest run test/evm.e2e.test.ts"
   },
   "dependencies": {
     "@noble/curves": "^2.5.0",

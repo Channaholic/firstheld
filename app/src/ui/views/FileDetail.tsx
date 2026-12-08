@@ -144,7 +144,7 @@ function ProofActions({ vf }: { vf: VaultFile }) {
     multiple: false,
   });
   return (
-    <Group header="Proof" footer="Give the proof file to anyone together with the original. They can check both, with or without Vaultmark.">
+    <Group header="Proof" footer="Give the proof file to anyone together with the original. They can check both, with or without Firstheld.">
       <Row
         icon="download"
         tone="accent"

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Vaultmark offline decryptor — no dependencies, Node.js >= 20.
-// Decrypts a Vaultmark export WITHOUT the Vaultmark app, using only your Recovery Key.
+// Firstheld offline decryptor — no dependencies, Node.js >= 20.
+// Decrypts a Firstheld export WITHOUT the Firstheld app, using only your Recovery Key.
 //
-//   node tools/vaultmark-decrypt.mjs <export-folder> [output-folder]
-//   (you will be asked for the Recovery Key; or set VAULTMARK_RECOVERY_KEY)
+//   node tools/firstheld-decrypt.mjs <export-folder> [output-folder]
+//   (you will be asked for the Recovery Key; or set FIRSTHELD_RECOVERY_KEY)
 //
-// This file doubles as the specification of the formats (keyring, metadata, VMF1 container).
+// This file doubles as the specification of the formats (keyring, metadata, FHF1 container).
 // Licence: Apache-2.0
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
@@ -14,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 
 const subtle = globalThis.crypto.subtle;
 const te = new TextEncoder();
-const HKDF_SALT = te.encode('vaultmark-hkdf-salt-v1');
+const HKDF_SALT = te.encode('firstheld-hkdf-salt-v1');
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 export const b64u = (s) => new Uint8Array(Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64'));
@@ -69,8 +69,8 @@ export async function open(key, sealed, aad) {
 export async function unlockVmk(keyring, recoverySecret) {
   for (const e of keyring.entries.filter((x) => x.type === 'recovery-key')) {
     try {
-      const kek = await hkdfAesKey(recoverySecret, 'vaultmark/v1/kek/recovery-key', b64u(e.salt));
-      return await open(kek, b64u(e.wrapped), te.encode(`vaultmark/v1/keyring/${e.type}/${e.id}`));
+      const kek = await hkdfAesKey(recoverySecret, 'firstheld/v1/kek/recovery-key', b64u(e.salt));
+      return await open(kek, b64u(e.wrapped), te.encode(`firstheld/v1/keyring/${e.type}/${e.id}`));
     } catch {
       /* next */
     }
@@ -78,13 +78,13 @@ export async function unlockVmk(keyring, recoverySecret) {
   throw new Error('This Recovery Key does not open this vault');
 }
 
-// ---------------------------------------------------------------- VMF1 container
+// ---------------------------------------------------------------- FHF1 container
 export async function decryptContainer(dek, data) {
-  if (Buffer.from(data.subarray(0, 4)).toString() !== 'VMF1' || data[4] !== 1) throw new Error('Not a VMF1 container');
+  if (Buffer.from(data.subarray(0, 4)).toString() !== 'FHF1' || data[4] !== 1) throw new Error('Not a FHF1 container');
   const header = data.subarray(0, 16);
   const prefix = header.subarray(6, 13);
   const cipherChunk = 2 ** header[5] + 16;
-  const key = await hkdfAesKey(dek, 'vaultmark/v1/content');
+  const key = await hkdfAesKey(dek, 'firstheld/v1/content');
   const out = [];
   let remaining = -1,
     counter = 0;
@@ -113,7 +113,7 @@ export async function decryptExport(dir, outDir, recoverySecret, log = console.l
   const keyring = JSON.parse(await readFile(join(dir, 'vault', 'keyring.json'), 'utf8'));
   const anchors = JSON.parse(await readFile(join(dir, 'vault', 'anchors.json'), 'utf8'));
   const vmk = await unlockVmk(keyring, recoverySecret);
-  const metaKey = await hkdfAesKey(vmk, 'vaultmark/v1/metadata');
+  const metaKey = await hkdfAesKey(vmk, 'firstheld/v1/metadata');
   await mkdir(outDir, { recursive: true });
   const results = [];
   for (const a of anchors) {
@@ -121,7 +121,7 @@ export async function decryptExport(dir, outDir, recoverySecret, log = console.l
     const meta = JSON.parse(new TextDecoder().decode(await open(metaKey, sealed, hex(a.commitment))));
     const entry = { commitment: a.commitment, name: meta.name, mode: meta.mode, kind: meta.kind, fileHash: meta.fileHash };
     if (meta.storage) {
-      const blob = new Uint8Array(await readFile(join(dir, 'vault', 'blobs', `${a.commitment}.vmf`)));
+      const blob = new Uint8Array(await readFile(join(dir, 'vault', 'blobs', `${a.commitment}.fhf`)));
       const plain = await decryptContainer(b64u(meta.storage.dek), blob);
       const digest = `0x${Buffer.from(await subtle.digest('SHA-256', plain)).toString('hex')}`;
       if (digest !== meta.fileHash.toLowerCase()) throw new Error(`Integrity check failed for ${meta.name}`);
@@ -130,7 +130,7 @@ export async function decryptExport(dir, outDir, recoverySecret, log = console.l
       entry.output = safe;
       log(`decrypted  ${meta.name}  →  ${safe}  (SHA-256 verified)`);
     } else if (meta.batch?.manifestDek) {
-      const blob = new Uint8Array(await readFile(join(dir, 'vault', 'blobs', `${a.commitment}.manifest.vmf`)));
+      const blob = new Uint8Array(await readFile(join(dir, 'vault', 'blobs', `${a.commitment}.manifest.fhf`)));
       const manifest = await decryptContainer(b64u(meta.batch.manifestDek), blob);
       const safe = `${a.commitment.slice(2, 10)}-folder-manifest.json`;
       await writeFile(join(outDir, safe), manifest);
@@ -148,10 +148,10 @@ export async function decryptExport(dir, outDir, recoverySecret, log = console.l
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [dir, out = 'decrypted'] = process.argv.slice(2);
   if (!dir) {
-    console.error('usage: node vaultmark-decrypt.mjs <export-folder> [output-folder]');
+    console.error('usage: node firstheld-decrypt.mjs <export-folder> [output-folder]');
     process.exit(2);
   }
-  let rk = process.env.VAULTMARK_RECOVERY_KEY;
+  let rk = process.env.FIRSTHELD_RECOVERY_KEY;
   if (!rk) {
     const rl = createInterface({ input: process.stdin, output: process.stdout });
     rk = await rl.question('Recovery Key: ');

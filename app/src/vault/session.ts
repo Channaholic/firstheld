@@ -78,7 +78,7 @@ export class VaultSession {
     readonly ctx: SessionContext,
     kv?: Kv,
   ) {
-    this.local = kv ?? createKv('vaultmark-session');
+    this.local = kv ?? createKv('firstheld-session');
   }
 
   get address(): Hex {
@@ -305,7 +305,7 @@ export class VaultSession {
       ...(entry && manifest ? { batch: { root: manifest.root, proof: entry.proof } } : {}),
       ...(vf.meta.pdf && !entry ? { pdf: vf.meta.pdf } : {}),
     };
-    return { type: 'vaultmark-proof', version: 1, statement: STATEMENT, ...base, howToVerify: verificationSteps(base) };
+    return { type: 'firstheld-proof', version: 1, statement: STATEMENT, ...base, howToVerify: verificationSteps(base) };
   }
 
   async proofBundleFor(vf: VaultFile, entryPath?: string): Promise<ProofBundle> {

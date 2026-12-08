@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 // Vendored from zkpassport/zkpassport-packages (Apache-2.0),
 // packages/registry-contracts/src/lib/Types.sol and IRootVerifier.sol (commit 2026-11-16),
 // matching the root verifier deployed at 0x1D000001000EFD9a6371f4d90bB8920D5431c0D8
-// (Sourcify-verified on Base 8453). Only the parts Vaultmark needs.
+// (Sourcify-verified on Base 8453). Only the parts Firstheld needs.
 
 struct ProofVerificationParams {
     bytes32 version;
