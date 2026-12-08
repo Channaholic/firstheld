@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env.local
+.env.*.local
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/lib/
+contracts/broadcast/
+contracts/deployments/31337.json
+
+.DS_Store
