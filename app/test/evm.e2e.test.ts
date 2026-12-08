@@ -8,7 +8,7 @@
  * JSON-RPC, so the instructions shipped in every proof file are tested, not just written.
  */
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createPublicClient, http } from 'viem';
 import { foundry } from 'viem/chains';
@@ -31,7 +31,11 @@ const RUN = process.env.FIRSTHELD_E2E === '1';
 const PORT = 8611;
 const RPC = `http://127.0.0.1:${PORT}`;
 const contracts = join(__dirname, '..', '..', 'contracts');
-const bin = (n: string) => join(contracts, 'node_modules', '.bin', n);
+// the contracts' npm-installed Foundry if present, otherwise the one on PATH (CI installs it directly)
+const bin = (n: string) => {
+  const local = join(contracts, 'node_modules', '.bin', n);
+  return existsSync(local) ? local : n;
+};
 const ANVIL_KEY_0 = '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80';
 
 let anvil: ChildProcess | undefined;

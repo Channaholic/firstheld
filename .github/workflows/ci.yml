@@ -44,24 +44,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Foundry's own installer, same version as contracts/package.json. (The npm wrapper packages
+      # do not link their binaries on Linux, and `npx forge` then fetches an unrelated package.)
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.7.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: |
-            contracts/package-lock.json
-            app/package-lock.json
-      - name: Install Foundry and forge-std
+          cache-dependency-path: app/package-lock.json
+      - name: forge-std
         working-directory: contracts
-        run: npm ci && npm run setup
-      # Run tools through npm scripts only: `npx <name>` silently downloads a registry package
-      # of that name when the local binary is not found.
+        run: npm run setup
       - name: Solidity format
         working-directory: contracts
-        run: npm run fmt:check
+        run: forge fmt --check
       - name: Contract tests
         working-directory: contracts
-        run: npm test
+        run: forge test -vv
       - name: End-to-end against a local chain
         working-directory: app
         run: npm ci && npm run test:e2e
